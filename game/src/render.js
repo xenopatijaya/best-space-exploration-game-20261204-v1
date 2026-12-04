@@ -32,28 +32,22 @@ function buildNebula(tint, seed) {
   g.fillStyle = '#050914';
   g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 46; i += 1) {
-    const x = rng.range(-100, 1124);
-    const y = rng.range(-100, 1124);
+    const x = rng.range(0, 1024);
+    const y = rng.range(0, 1024);
     const r = rng.range(90, 340);
-    const grad = g.createRadialGradient(x, y, 0, x, y, r);
     const color = tint[i % tint.length];
-    grad.addColorStop(0, `${color}55`);
-    grad.addColorStop(0.55, `${color}22`);
-    grad.addColorStop(1, `${color}00`);
-    g.fillStyle = grad;
-    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    // Draw each blob at all nine wrap offsets so the tile seams invisibly.
+    for (const ox of [-1024, 0, 1024]) {
+      for (const oy of [-1024, 0, 1024]) {
+        const grad = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        grad.addColorStop(0, `${color}55`);
+        grad.addColorStop(0.55, `${color}22`);
+        grad.addColorStop(1, `${color}00`);
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(x + ox, y + oy, r, 0, Math.PI * 2); g.fill();
+      }
+    }
   }
-  // A soft diagonal galaxy band so no corner of the frame is empty.
-  g.save();
-  g.translate(512, 512);
-  g.rotate(-0.5);
-  const band = g.createLinearGradient(0, -180, 0, 180);
-  band.addColorStop(0, 'rgba(200,220,255,0)');
-  band.addColorStop(0.5, 'rgba(200,220,255,0.10)');
-  band.addColorStop(1, 'rgba(200,220,255,0)');
-  g.fillStyle = band;
-  g.fillRect(-800, -180, 1600, 360);
-  g.restore();
   nebulaCache = { key, canvas: c };
   return c;
 }
@@ -669,6 +663,19 @@ export function drawWorld(ctx, state) {
       ctx.drawImage(nebula, x, y);
     }
   }
+
+  // A soft diagonal galaxy band in screen space (parallax 0.12) so no corner
+  // of the frame is empty and no tile seam can show.
+  ctx.save();
+  ctx.translate(VIEW.width / 2 - (cam.x * 0.12) % 900, VIEW.height / 2 - (cam.y * 0.12) % 900);
+  ctx.rotate(-0.5);
+  const band = ctx.createLinearGradient(0, -190, 0, 190);
+  band.addColorStop(0, 'rgba(200,220,255,0)');
+  band.addColorStop(0.5, 'rgba(200,220,255,0.09)');
+  band.addColorStop(1, 'rgba(200,220,255,0)');
+  ctx.fillStyle = band;
+  ctx.fillRect(-1600, -190, 3200, 380);
+  ctx.restore();
 
   // Star layers.
   const parallaxes = [0.25, 0.5, 0.82];
