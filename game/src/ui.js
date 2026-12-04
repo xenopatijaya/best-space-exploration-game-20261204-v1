@@ -485,12 +485,12 @@ export function drawResults(ctx, state, regions) {
 
   // The ship that did it, cruising under the stats.
   ctx.save();
-  ctx.translate(x + 430, y + 440);
-  drawShipShape(ctx, state.shipDef, -0.06, 2.3, 0.9, false, state.time, false);
+  ctx.translate(x + 430, y + 422);
+  drawShipShape(ctx, state.shipDef, -0.06, 1.95, 0.9, false, state.time, false);
   ctx.restore();
   ctx.fillStyle = 'rgba(190,220,245,0.65)';
   ctx.font = '800 12px "Arial Narrow", Arial, sans-serif';
-  ctx.fillText(`${state.shipDef.name} · ${state.world.layout.name}`, x + 430, y + 492);
+  ctx.fillText(`${state.shipDef.name} · ${state.world.layout.name}`, x + 430, y + 498);
 
   statsTable(ctx, state, x + 280, y + 150);
   logList(ctx, state, x + 660, y + 140, 10);

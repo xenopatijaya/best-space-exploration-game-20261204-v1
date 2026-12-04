@@ -116,7 +116,7 @@ export function stageShot(name, api) {
     );
   }
 
-  state.cam = { x: giant.x - 200, y: giant.y - 34 };
+  state.cam = { x: giant.x - 200, y: giant.y - 10 };
   state.screen = 'play';
   computeEconomy();
   state.shotInfo = { shot: 'cover', data: state.data, log: state.log.length, scan: giant.scanProgress };
